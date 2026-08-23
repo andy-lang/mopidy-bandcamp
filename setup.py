@@ -25,6 +25,7 @@ setup(
         "setuptools",
         "Mopidy >= 3.0.0",
         "Pykka >= 1.1",
+        "httpx",
     ],
     entry_points={
         "mopidy.ext": [

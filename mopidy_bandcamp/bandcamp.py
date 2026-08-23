@@ -1,7 +1,8 @@
 import json
 import mopidy_bandcamp
 import re
-import requests
+# import requests
+import httpx
 
 from html import unescape
 from mopidy import httpclient
@@ -53,7 +54,7 @@ class BandcampClient:
 
     def _get(self, *args, **kwargs):
         headers = {"User-Agent": self.ua_str}
-        resp = requests.get(*args, **kwargs, headers=headers, proxies=self.proxy)
+        resp = httpx.get(*args, **kwargs, headers=headers, proxy=self.proxy)
         resp.raise_for_status()
         js = resp.json()
         if "error" in js:
@@ -62,7 +63,7 @@ class BandcampClient:
 
     def _post(self, *args, **kwargs):
         headers = {"User-Agent": self.ua_str}
-        resp = requests.post(*args, **kwargs, headers=headers, proxies=self.proxy)
+        resp = httpx.post(*args, **kwargs, headers=headers, proxy=self.proxy)
         resp.raise_for_status()
         js = resp.json()
         if "error" in js:
@@ -73,7 +74,7 @@ class BandcampClient:
         headers = {"User-Agent": self.ua_str}
         if self.identity:
             headers["Cookie"] = f"identity={self.identity}"
-        resp = requests.get(uri, headers=headers, proxies=self.proxy)
+        resp = httpx.get(uri, headers=headers, proxy=self.proxy)
         resp.raise_for_status()
         # Build the tralbum data by joining multiple json chunks.
         data = re.search(r'\s+data-tralbum="(.*?)"', resp.text)
@@ -127,10 +128,10 @@ class BandcampClient:
             return []
         headers = {"User-Agent": self.ua_str, "Cookie": f"identity={self.identity}"}
         if self.fan_id is None:
-            resp = requests.get(
+            resp = httpx.get(
                 self.BASE_URL + "/fan/2/collection_summary",
                 headers=headers,
-                proxies=self.proxy,
+                proxy=self.proxy,
             )
             resp.raise_for_status()
             self.fan_id = resp.json()["fan_id"]
@@ -141,10 +142,10 @@ class BandcampClient:
             endpoint = "wishlist_items"
         elif ctype == "following":
             endpoint = "following_bands"
-        resp = requests.post(
+        resp = httpx.post(
             self.BASE_URL + "/fancollection/1/" + endpoint,
             headers=headers,
-            proxies=self.proxy,
+            proxy=self.proxy,
             json={
                 "fan_id": self.fan_id,
                 "older_than_token": token,
